@@ -314,19 +314,26 @@ function getStudentDetailsHTML(student) {
                         <div class="bg-gray-50 rounded-xl p-3 sm:p-4">
                             <h4 class="text-base sm:text-lg font-bold text-gray-800 mb-3">Test natijalari tarixi:</h4>
                             <div class="space-y-2 max-h-48 sm:max-h-60 overflow-y-auto">
-                                ${student.testResults.map((result, index) => `
-                                    <div class="bg-white rounded-lg p-2 sm:p-3 border border-gray-200">
-                                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-1 gap-1">
-                                            <span class="text-sm font-semibold text-gray-700">Test ${index + 1}</span>
-                                            <span class="text-xs sm:text-sm text-gray-500">${result.date}</span>
+                                ${student.testResults.map((result, index) => {
+                                    const testTypeText = result.testType === 'beginner' ? 'Beginner Grammar Test' : result.testType === 'ielts' ? 'IELTS Reading Test' : 'Test';
+                                    const testTypeEmoji = result.testType === 'beginner' ? '📝' : result.testType === 'ielts' ? '📖' : '📝';
+                                    return `
+                                        <div class="bg-white rounded-lg p-2 sm:p-3 border border-gray-200">
+                                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-1 gap-1">
+                                                <div class="flex items-center gap-2">
+                                                    <span class="text-sm font-semibold text-gray-700">Test ${index + 1}</span>
+                                                    <span class="text-xs bg-gray-100 px-2 py-1 rounded-full">${testTypeEmoji} ${testTypeText}</span>
+                                                </div>
+                                                <span class="text-xs sm:text-sm text-gray-500">${result.date}</span>
+                                            </div>
+                                            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                                                <span class="text-xs text-gray-600">${result.correct}/${result.total} to'g'ri</span>
+                                                <span class="text-sm font-bold ${result.percent >= 80 ? 'text-green-600' : result.percent >= 60 ? 'text-yellow-600' : 'text-red-600'}">${result.percent}%</span>
+                                                <span class="text-xs font-bold bg-gray-200 px-2 py-1 rounded">${result.grade}</span>
+                                            </div>
                                         </div>
-                                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
-                                            <span class="text-xs text-gray-600">${result.correct}/${result.total} to'g'ri</span>
-                                            <span class="text-sm font-bold ${result.percent >= 80 ? 'text-green-600' : result.percent >= 60 ? 'text-yellow-600' : 'text-red-600'}">${result.percent}%</span>
-                                            <span class="text-xs font-bold bg-gray-200 px-2 py-1 rounded">${result.grade}</span>
-                                        </div>
-                                    </div>
-                                `).join('')}
+                                    `;
+                                }).join('')}
                             </div>
                         </div>
                     ` : `
@@ -361,28 +368,36 @@ function renderTable() {
     const tbody = document.getElementById('questionsTable');
     
     if (questions.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" class="py-8 text-center text-white/60">Hali savollar qo\'shilmagan</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-white/60">Hali savollar qo\'shilmagan</td></tr>';
         return;
     }
     
-    tbody.innerHTML = questions.map((question, index) => `
-        <tr class="border-b border-white/10 hover:bg-white/5 transition-colors">
-            <td class="py-2 sm:py-3 px-2 sm:px-4 text-sm sm:text-base" data-label="№">${index + 1}</td>
-            <td class="py-2 sm:py-3 px-2 sm:px-4 text-sm sm:text-base" data-label="Savol">${question.text.length > 100 ? question.text.substring(0, 100) + '...' : question.text}</td>
-            <td class="py-2 sm:py-3 px-2 sm:px-4 text-sm sm:text-base hidden sm:table-cell" data-label="A">${question.options[0].length > 30 ? question.options[0].substring(0, 30) + '...' : question.options[0]}</td>
-            <td class="py-2 sm:py-3 px-2 sm:px-4 text-sm sm:text-base hidden sm:table-cell" data-label="B">${question.options[1].length > 30 ? question.options[1].substring(0, 30) + '...' : question.options[1]}</td>
-            <td class="py-2 sm:py-3 px-2 sm:px-4 text-sm sm:text-base hidden sm:table-cell" data-label="C">${question.options[2].length > 30 ? question.options[2].substring(0, 30) + '...' : question.options[2]}</td>
-            <td class="py-2 sm:py-3 px-2 sm:px-4 text-center text-sm sm:text-base" data-label="To'g'ri">
-                <span class="bg-green-500 text-white px-2 py-1 rounded text-xs sm:text-sm font-bold">${String.fromCharCode(65 + question.answer)}</span>
-            </td>
-            <td class="py-2 sm:py-3 px-2 sm:px-4 text-center" data-label="O'chir">
-                <button onclick="deleteQuestion(${index})" 
-                        class="bg-red-500 text-white px-2 sm:px-3 py-1 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold hover:bg-red-600 transition-all duration-300">
-                    O'chir
-                </button>
-            </td>
-        </tr>
-    `).join('');
+    tbody.innerHTML = questions.map((question, index) => {
+        const testTypeText = question.testType === 'beginner' ? '📝 Beginner' : question.testType === 'ielts' ? '📖 IELTS' : '📚 Umumiy';
+        const testTypeColor = question.testType === 'beginner' ? 'bg-green-500' : question.testType === 'ielts' ? 'bg-blue-500' : 'bg-gray-500';
+        
+        return `
+            <tr class="border-b border-white/10 hover:bg-white/5 transition-colors">
+                <td class="py-2 sm:py-3 px-2 sm:px-4 text-sm sm:text-base" data-label="№">${index + 1}</td>
+                <td class="py-2 sm:py-3 px-2 sm:px-4 text-sm sm:text-base" data-label="Test turi">
+                    <span class="${testTypeColor} text-white px-2 py-1 rounded text-xs font-bold">${testTypeText}</span>
+                </td>
+                <td class="py-2 sm:py-3 px-2 sm:px-4 text-sm sm:text-base" data-label="Savol">${question.text.length > 100 ? question.text.substring(0, 100) + '...' : question.text}</td>
+                <td class="py-2 sm:py-3 px-2 sm:px-4 text-sm sm:text-base hidden sm:table-cell" data-label="A">${question.options[0].length > 30 ? question.options[0].substring(0, 30) + '...' : question.options[0]}</td>
+                <td class="py-2 sm:py-3 px-2 sm:px-4 text-sm sm:text-base hidden sm:table-cell" data-label="B">${question.options[1].length > 30 ? question.options[1].substring(0, 30) + '...' : question.options[1]}</td>
+                <td class="py-2 sm:py-3 px-2 sm:px-4 text-sm sm:text-base hidden sm:table-cell" data-label="C">${question.options[2].length > 30 ? question.options[2].substring(0, 30) + '...' : question.options[2]}</td>
+                <td class="py-2 sm:py-3 px-2 sm:px-4 text-center text-sm sm:text-base" data-label="To'g'ri">
+                    <span class="bg-green-500 text-white px-2 py-1 rounded text-xs sm:text-sm font-bold">${String.fromCharCode(65 + question.answer)}</span>
+                </td>
+                <td class="py-2 sm:py-3 px-2 sm:px-4 text-center" data-label="O'chir">
+                    <button onclick="deleteQuestion(${index})" 
+                            class="bg-red-500 text-white px-2 sm:px-3 py-1 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold hover:bg-red-600 transition-all duration-300">
+                        O'chir
+                    </button>
+                </td>
+            </tr>
+        `;
+    }).join('');
 }
 
 // Savolni o'chirish
@@ -647,6 +662,7 @@ document.addEventListener('DOMContentLoaded', function() {
             
             const questionData = {
                 text: document.getElementById('qText').value.trim(),
+                testType: document.getElementById('qTestType').value, // Test turini qo'shamiz
                 options: [
                     document.getElementById('optA').value.trim(),
                     document.getElementById('optB').value.trim(),
@@ -655,7 +671,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 answer: parseInt(document.getElementById('qAnswer').value)
             };
             
-            if (!questionData.text || !questionData.options[0] || !questionData.options[1] || !questionData.options[2] || questionData.answer === undefined) {
+            if (!questionData.text || !questionData.testType || !questionData.options[0] || !questionData.options[1] || !questionData.options[2] || questionData.answer === undefined) {
                 alert('Barcha maydonlarni to\'ldiring!');
                 return;
             }

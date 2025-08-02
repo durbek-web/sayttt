@@ -4,6 +4,7 @@ let current = 0;
 let answers = {};
 let testFinished = false;
 let currentStudent = null;
+let selectedTestType = null; // Yangi: tanlangan test turi
 
 // Avtomatik test qo'shish tizimi
 let autoTestTimer = null;
@@ -314,6 +315,264 @@ const TEST_DATABASE = [
     }
 ];
 
+// Grammatika testlari (Beginner uchun)
+const GRAMMAR_TEST_DATABASE = [
+    {
+        text: "Choose the correct form of the verb: She _____ to school every day.",
+        options: [
+            "go",
+            "goes",
+            "going",
+            "went"
+        ],
+        answer: 1
+    },
+    {
+        text: "Which sentence is grammatically correct?",
+        options: [
+            "I am going to the store yesterday",
+            "I went to the store yesterday",
+            "I going to the store yesterday",
+            "I go to the store yesterday"
+        ],
+        answer: 1
+    },
+    {
+        text: "Choose the correct article: _____ apple is red.",
+        options: [
+            "A",
+            "An",
+            "The",
+            "No article"
+        ],
+        answer: 1
+    },
+    {
+        text: "What is the plural form of 'child'?",
+        options: [
+            "childs",
+            "children",
+            "childes",
+            "child's"
+        ],
+        answer: 1
+    },
+    {
+        text: "Choose the correct pronoun: _____ is my book.",
+        options: [
+            "Me",
+            "I",
+            "This",
+            "Him"
+        ],
+        answer: 2
+    },
+    {
+        text: "Which word is an adjective?",
+        options: [
+            "Quickly",
+            "Beautiful",
+            "Running",
+            "Happy"
+        ],
+        answer: 1
+    },
+    {
+        text: "Choose the correct form: I _____ English for two years.",
+        options: [
+            "am studying",
+            "have been studying",
+            "study",
+            "studied"
+        ],
+        answer: 1
+    },
+    {
+        text: "What is the past tense of 'go'?",
+        options: [
+            "goed",
+            "went",
+            "gone",
+            "going"
+        ],
+        answer: 1
+    },
+    {
+        text: "Choose the correct preposition: I'm going _____ the store.",
+        options: [
+            "at",
+            "in",
+            "to",
+            "on"
+        ],
+        answer: 2
+    },
+    {
+        text: "Which sentence uses the correct tense?",
+        options: [
+            "I will go to the movies tomorrow",
+            "I go to the movies tomorrow",
+            "I am going to the movies tomorrow",
+            "I went to the movies tomorrow"
+        ],
+        answer: 0
+    },
+    {
+        text: "What is the comparative form of 'good'?",
+        options: [
+            "gooder",
+            "more good",
+            "better",
+            "best"
+        ],
+        answer: 2
+    },
+    {
+        text: "Choose the correct word: _____ you speak English?",
+        options: [
+            "Do",
+            "Does",
+            "Are",
+            "Is"
+        ],
+        answer: 0
+    },
+    {
+        text: "Which is the correct possessive form?",
+        options: [
+            "The boy's book",
+            "The boys book",
+            "The boy book",
+            "The boy's books"
+        ],
+        answer: 0
+    },
+    {
+        text: "What is the correct form: There _____ many people here.",
+        options: [
+            "is",
+            "are",
+            "be",
+            "being"
+        ],
+        answer: 1
+    },
+    {
+        text: "Choose the correct adverb: He runs _____.",
+        options: [
+            "fast",
+            "fastly",
+            "quick",
+            "quickly"
+        ],
+        answer: 0
+    }
+];
+
+// Reading testlari (IELTS uchun)
+const READING_TEST_DATABASE = [
+    {
+        text: "The Industrial Revolution, which began in Britain in the late 18th century, marked a fundamental change in the way goods were produced. This period saw the transition from manual production methods to machines, new chemical manufacturing and iron production processes, improved efficiency of water power, the increasing use of steam power, and the development of machine tools. The Industrial Revolution also led to the rise of the factory system and the growth of cities. What was the primary technological advancement that enabled the Industrial Revolution?",
+        options: [
+            "The development of electricity",
+            "The invention of the steam engine",
+            "The creation of the internet",
+            "The discovery of nuclear power"
+        ],
+        answer: 1
+    },
+    {
+        text: "Climate change refers to long-term shifts in global or regional climate patterns. While climate has changed throughout Earth's history, the current warming trend is of particular significance because it is proceeding at a rate that is unprecedented over the past 10,000 years. According to the Intergovernmental Panel on Climate Change (IPCC), the current warming trend is extremely likely to be the result of human activity since the mid-20th century. The primary cause of current climate change is the increase in greenhouse gas concentrations in the atmosphere. Which of the following best describes the main cause of current climate change?",
+        options: [
+            "Natural variations in Earth's orbit",
+            "Volcanic eruptions",
+            "Human activities releasing greenhouse gases",
+            "Changes in solar radiation"
+        ],
+        answer: 2
+    },
+    {
+        text: "Artificial Intelligence (AI) has become one of the most transformative technologies of the 21st century. Machine learning, a subset of AI, enables computers to learn and make decisions without being explicitly programmed for every task. Deep learning, which uses neural networks with multiple layers, has revolutionized fields such as image recognition, natural language processing, and autonomous vehicles. However, AI also raises important ethical questions about privacy, job displacement, and decision-making transparency. What is the primary characteristic of machine learning?",
+        options: [
+            "It requires explicit programming for every task",
+            "It enables computers to learn without explicit programming",
+            "It only works with large datasets",
+            "It is limited to mathematical calculations"
+        ],
+        answer: 1
+    },
+    {
+        text: "The human brain is the most complex organ in the human body, containing approximately 86 billion neurons connected by trillions of synapses. It is responsible for all cognitive functions, including memory, learning, decision-making, and consciousness. The brain processes information through electrical and chemical signals, with different regions specialized for specific functions. Recent advances in neuroscience have revealed the brain's remarkable plasticity—its ability to form new neural connections throughout life. What is the approximate number of neurons in the human brain?",
+        options: [
+            "100 million neurons",
+            "1 billion neurons",
+            "86 billion neurons",
+            "1 trillion neurons"
+        ],
+        answer: 2
+    },
+    {
+        text: "Quantum computing represents a paradigm shift in computational power, utilizing quantum mechanical phenomena such as superposition and entanglement to process information. Unlike classical computers that use bits (0 or 1), quantum computers use quantum bits or qubits, which can exist in multiple states simultaneously. This allows quantum computers to solve certain problems exponentially faster than classical computers. However, quantum computers are highly sensitive to environmental interference and require extremely low temperatures to operate. What is the fundamental unit of information in quantum computing?",
+        options: [
+            "Bit (0 or 1)",
+            "Byte (8 bits)",
+            "Qubit (quantum bit)",
+            "Pixel (picture element)"
+        ],
+        answer: 2
+    },
+    {
+        text: "The theory of evolution by natural selection, proposed by Charles Darwin in 1859, explains how species change over time through the process of adaptation. According to this theory, individuals with traits that are advantageous for survival and reproduction are more likely to pass those traits to their offspring. Over many generations, these advantageous traits become more common in the population, leading to evolutionary change. The theory is supported by extensive evidence from multiple scientific disciplines. What is the primary mechanism driving evolution according to Darwin's theory?",
+        options: [
+            "Random genetic mutations",
+            "Natural selection",
+            "Geographic isolation",
+            "Artificial breeding"
+        ],
+        answer: 1
+    },
+    {
+        text: "Renewable energy sources, such as solar, wind, and hydroelectric power, are becoming increasingly important as the world seeks to reduce greenhouse gas emissions and combat climate change. Unlike fossil fuels, renewable energy sources are naturally replenished and produce little to no emissions during operation. Solar energy, which harnesses the power of the sun, has seen dramatic cost reductions in recent years, making it competitive with traditional energy sources in many regions. What is the main advantage of renewable energy sources over fossil fuels?",
+        options: [
+            "They are always available",
+            "They produce no emissions during operation",
+            "They are cheaper to install",
+            "They require no maintenance"
+        ],
+        answer: 1
+    },
+    {
+        text: "The human genome, which contains all the genetic information needed to build and maintain a human being, consists of approximately 3 billion base pairs of DNA. This genetic code is organized into 23 pairs of chromosomes and contains an estimated 20,000-25,000 genes. The Human Genome Project, completed in 2003, successfully mapped the entire human genome, providing scientists with a comprehensive understanding of human genetics. This knowledge has revolutionized medicine, enabling the development of personalized treatments and genetic therapies. How many base pairs of DNA are in the human genome?",
+        options: [
+            "1 billion base pairs",
+            "3 billion base pairs",
+            "5 billion base pairs",
+            "10 billion base pairs"
+        ],
+        answer: 1
+    },
+    {
+        text: "Space exploration has advanced significantly since the first human spaceflight in 1961. Modern space missions utilize sophisticated technology, including robotic probes, satellites, and space stations. The International Space Station (ISS), a collaborative project involving multiple countries, has been continuously inhabited since 2000 and serves as a laboratory for scientific research in microgravity. Private companies are now also entering the space industry, developing reusable rockets and planning commercial space tourism. What is the primary purpose of the International Space Station?",
+        options: [
+            "Military surveillance",
+            "Commercial space tourism",
+            "Scientific research in microgravity",
+            "Satellite repair and maintenance"
+        ],
+        answer: 2
+    },
+    {
+        text: "The internet, originally developed as a military communication network in the 1960s, has evolved into a global system that connects billions of devices worldwide. It operates on a decentralized architecture, with data transmitted through a network of interconnected routers and servers. The World Wide Web, created by Tim Berners-Lee in 1989, provides a user-friendly interface for accessing information on the internet through web browsers. The internet has transformed nearly every aspect of modern life, from communication and commerce to education and entertainment. What was the original purpose of the internet?",
+        options: [
+            "Commercial communication",
+            "Military communication",
+            "Academic research",
+            "Entertainment and gaming"
+        ],
+        answer: 1
+    }
+];
+
 // Avtomatik test qo'shish funksiyasi
 function addAutomaticTests() {
     // Sozlamalarni tekshirish
@@ -321,6 +580,29 @@ function addAutomaticTests() {
     if (settings.enabled === false) {
         console.log('Avtomatik test qo\'shish o\'chirilgan');
         return;
+    }
+    
+    // Test turiga qarab test bazasini tanlash
+    let testDatabase;
+    if (selectedTestType === 'beginner') {
+        testDatabase = GRAMMAR_TEST_DATABASE;
+        console.log('Beginner grammatika testlari qo\'shiladi');
+    } else if (selectedTestType === 'ielts') {
+        testDatabase = READING_TEST_DATABASE;
+        console.log('IELTS reading testlari qo\'shiladi');
+    } else {
+        testDatabase = TEST_DATABASE; // Umumiy testlar
+        console.log('Umumiy testlar qo\'shiladi');
+    }
+    
+    // LocalStorage'dan ham tegishli testlarni qo'shish
+    const localStorageQuestions = JSON.parse(localStorage.getItem('reading_questions') || '[]');
+    if (selectedTestType === 'beginner') {
+        const beginnerQuestions = localStorageQuestions.filter(q => q.testType === 'beginner');
+        testDatabase = [...testDatabase, ...beginnerQuestions];
+    } else if (selectedTestType === 'ielts') {
+        const ieltsQuestions = localStorageQuestions.filter(q => q.testType === 'ielts');
+        testDatabase = [...testDatabase, ...ieltsQuestions];
     }
     
     // Hozirgi yuklangan testlarni ham hisobga olish
@@ -331,7 +613,7 @@ function addAutomaticTests() {
     const allUsedTests = [...new Set([...usedTests, ...currentTestTexts])];
     
     // Mavjud bo'lmagan testlarni topish
-    const availableTests = TEST_DATABASE.filter(test => 
+    const availableTests = testDatabase.filter(test => 
         !allUsedTests.includes(test.text)
     );
     
@@ -341,8 +623,9 @@ function addAutomaticTests() {
         return addAutomaticTests();
     }
     
-    // Sozlamalardan testlar sonini olish
-    const testCount = settings.testCount || Math.floor(Math.random() * 6) + 5; // 5-10 ta
+    // Sozlamalardan testlar sonini olish (10-15 ta cheklash)
+    const maxTestCount = Math.min(15, availableTests.length);
+    const testCount = Math.min(settings.testCount || Math.floor(Math.random() * 6) + 5, maxTestCount);
     const newTests = [];
     const usedTestTexts = [];
     
@@ -842,7 +1125,7 @@ function getProfileHTML() {
                 <p class="text-white/80 text-sm sm:text-base">Xush kelibsiz, ${currentStudent.name} ${currentStudent.surname}!</p>
             </div>
             
-            <div class="glass-card rounded-2xl sm:rounded-3xl p-3 sm:p-4 lg:p-6 mb-3 sm:mb-4">
+            <div class="glass-card rounded-2xl sm:rounded-2xl p-3 sm:p-4 lg:p-6 mb-3 sm:mb-4">
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-3 sm:gap-4 lg:gap-6">
                     <div class="text-center">
                         <div class="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 bg-gradient-to-br from-indigo-500 to-pink-500 rounded-full mx-auto mb-2 sm:mb-3 flex items-center justify-center text-lg sm:text-xl lg:text-2xl font-bold text-white">
@@ -881,9 +1164,19 @@ function getProfileHTML() {
             </div>
             
             <div class="text-center space-y-2 sm:space-y-3">
-                <button onclick="startTest()" class="w-full bg-gradient-to-r from-green-500 to-emerald-500 text-white py-3 sm:py-4 rounded-xl sm:rounded-2xl font-bold text-base sm:text-lg hover:scale-105 transition-all duration-300">
-                    🚀 Testni boshlash
-                </button>
+                <div class="glass-card rounded-2xl sm:rounded-2xl p-3 sm:p-4 lg:p-6">
+                    <h3 class="text-lg sm:text-xl font-bold text-white mb-3 sm:mb-4">Test turini tanlang:</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                        <button onclick="selectTestType('beginner')" 
+                                class="test-type-btn bg-gradient-to-r from-green-500 to-emerald-500 text-white py-3 sm:py-4 px-4 sm:px-6 rounded-xl sm:rounded-2xl font-bold text-base sm:text-lg hover:scale-105 transition-all duration-300 border-2 border-transparent">
+                            📝 Beginner Grammar Test
+                        </button>
+                        <button onclick="selectTestType('ielts')" 
+                                class="test-type-btn bg-gradient-to-r from-blue-500 to-purple-500 text-white py-3 sm:py-4 px-4 sm:px-6 rounded-xl sm:rounded-2xl font-bold text-base sm:text-lg hover:scale-105 transition-all duration-300 border-2 border-transparent">
+                            📖 IELTS Reading Test
+                        </button>
+                    </div>
+                </div>
                 
                 <button onclick="showRegistration()" class="w-full bg-white/20 text-white py-2 sm:py-3 rounded-xl sm:rounded-2xl font-semibold hover:bg-white/30 transition-all duration-300 text-sm sm:text-base">
                     🔄 Boshqa profil bilan kirish
@@ -893,9 +1186,107 @@ function getProfileHTML() {
     `;
 }
 
+// Test turini tanlash
+function selectTestType(type) {
+    selectedTestType = type;
+    
+    // Tanlangan tugmani belgilash
+    const buttons = document.querySelectorAll('.test-type-btn');
+    buttons.forEach(btn => {
+        btn.classList.remove('border-white', 'scale-105');
+        btn.classList.add('border-transparent');
+    });
+    
+    // Tanlangan tugmani belgilash
+    const selectedButton = event.target;
+    selectedButton.classList.remove('border-transparent');
+    selectedButton.classList.add('border-white', 'scale-105');
+    
+    // Testni boshlash tugmasini ko'rsatish
+    showStartTestButton();
+}
+
+// Testni boshlash tugmasini ko'rsatish
+function showStartTestButton() {
+    const testTypeText = selectedTestType === 'beginner' ? 'Beginner Grammar Test' : 'IELTS Reading Test';
+    
+    // Mavjud tugmalarni o'chirish
+    const existingButton = document.getElementById('startTestButton');
+    if (existingButton) {
+        existingButton.remove();
+    }
+    
+    // Yangi tugmani qo'shish
+    const buttonContainer = document.querySelector('.text-center.space-y-2');
+    const startButton = document.createElement('button');
+    startButton.id = 'startTestButton';
+    startButton.onclick = startTest;
+    startButton.className = 'w-full bg-gradient-to-r from-indigo-500 to-pink-500 text-white py-3 sm:py-4 rounded-xl sm:rounded-2xl font-bold text-base sm:text-lg hover:scale-105 transition-all duration-300';
+    startButton.innerHTML = `🚀 ${testTypeText}ni boshlash`;
+    
+    // Tugmani birinchi o'ringa qo'yish
+    buttonContainer.insertBefore(startButton, buttonContainer.firstChild);
+}
+
 // Testni boshlash
 function startTest() {
+    if (!selectedTestType) {
+        alert('Iltimos, avval test turini tanlang!');
+        return;
+    }
+    
+    // Test turiga qarab savollarni filtrlash
+    filterQuestionsByType();
+    
     renderQuestion();
+}
+
+// Test turiga qarab savollarni filtrlash
+function filterQuestionsByType() {
+    if (selectedTestType === 'beginner') {
+        // Beginner test uchun grammatika testlari (10-15 ta)
+        const grammarTests = [...GRAMMAR_TEST_DATABASE];
+        
+        // LocalStorage'dan ham beginner testlarini qo'shish
+        const localStorageQuestions = JSON.parse(localStorage.getItem('reading_questions') || '[]');
+        const beginnerQuestions = localStorageQuestions.filter(q => q.testType === 'beginner');
+        grammarTests.push(...beginnerQuestions);
+        
+        shuffleArray(grammarTests);
+        questions = grammarTests.slice(0, Math.min(15, grammarTests.length)); // 10-15 ta test
+        
+        console.log(`Beginner grammatika testi: ${questions.length} ta savol`);
+        
+    } else if (selectedTestType === 'ielts') {
+        // IELTS test uchun reading testlari (10-15 ta)
+        const readingTests = [...READING_TEST_DATABASE];
+        
+        // LocalStorage'dan ham IELTS testlarini qo'shish
+        const localStorageQuestions = JSON.parse(localStorage.getItem('reading_questions') || '[]');
+        const ieltsQuestions = localStorageQuestions.filter(q => q.testType === 'ielts');
+        readingTests.push(...ieltsQuestions);
+        
+        shuffleArray(readingTests);
+        questions = readingTests.slice(0, Math.min(15, readingTests.length)); // 10-15 ta test
+        
+        console.log(`IELTS reading testi: ${questions.length} ta savol`);
+    }
+    
+    // Agar testlar yetarli bo'lmasa, xabar berish
+    if (questions.length < 5) {
+        console.warn(`Kam testlar: ${questions.length} ta`);
+    }
+    
+    // Savollarni aralashtirish
+    shuffleArray(questions);
+}
+
+// Massivni aralashtirish
+function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
 }
 
 // Progress bar yangilash
@@ -1120,6 +1511,7 @@ function renderResult() {
         if (studentIndex !== -1) {
             students[studentIndex].testResults.push({
                 date: new Date().toLocaleString('uz-UZ'),
+                testType: selectedTestType, // Test turini qo'shamiz
                 correct: correct,
                 total: totalQuestions,
                 percent: percent,
@@ -1141,6 +1533,10 @@ function renderResult() {
 
 // Natija HTML
 function getResultHTML(correct, totalQuestions, percent, grade) {
+    const testTypeText = selectedTestType === 'beginner' ? 'Beginner Grammar Test' : 'IELTS Reading Test';
+    const testTypeEmoji = selectedTestType === 'beginner' ? '📝' : '📖';
+    const testTypeColor = selectedTestType === 'beginner' ? 'from-green-500 to-emerald-500' : 'from-blue-500 to-purple-500';
+    
     return `
         <div class="text-center scale-in">
             <div class="text-6xl sm:text-8xl mb-4 sm:mb-6">🎉</div>
@@ -1150,36 +1546,53 @@ function getResultHTML(correct, totalQuestions, percent, grade) {
                 <div class="bg-white/20 rounded-xl sm:rounded-2xl p-3 sm:p-4 mb-4 sm:mb-6">
                     <div class="text-white">
                         <span class="font-bold text-sm sm:text-base">${currentStudent.name} ${currentStudent.surname}</span>
+                        <div class="text-xs sm:text-sm text-white/70 mt-1">
+                            ${testTypeEmoji} ${testTypeText}
+                        </div>
                     </div>
                 </div>
             ` : ''}
             
-            <div class="bg-white/20 rounded-2xl sm:rounded-3xl p-6 sm:p-8 mb-6 sm:mb-8">
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-4 sm:mb-6">
+            <div class="glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-6 lg:p-8 mb-4 sm:mb-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4 sm:mb-6">
                     <div class="text-center">
-                        <div class="text-3xl sm:text-4xl font-bold text-white mb-2">${correct}</div>
-                        <div class="text-white/80 text-sm sm:text-base">To'g'ri javoblar</div>
+                        <div class="text-2xl sm:text-3xl font-bold text-white mb-1">${correct}</div>
+                        <div class="text-white/70 text-sm sm:text-base">To'g'ri javob</div>
                     </div>
                     <div class="text-center">
-                        <div class="text-3xl sm:text-4xl font-bold text-white mb-2">${totalQuestions}</div>
-                        <div class="text-white/80 text-sm sm:text-base">Jami savollar</div>
+                        <div class="text-2xl sm:text-3xl font-bold text-white mb-1">${totalQuestions - correct}</div>
+                        <div class="text-white/70 text-sm sm:text-base">Noto'g'ri javob</div>
                     </div>
                     <div class="text-center">
-                        <div class="text-3xl sm:text-4xl font-bold text-white mb-2">${percent}%</div>
-                        <div class="text-white/80 text-sm sm:text-base">Foiz</div>
+                        <div class="text-2xl sm:text-3xl font-bold text-white mb-1">${percent}%</div>
+                        <div class="text-white/70 text-sm sm:text-base">Foiz</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl sm:text-3xl font-bold text-white mb-1">${grade}</div>
+                        <div class="text-white/70 text-sm sm:text-base">Baho</div>
                     </div>
                 </div>
                 
-                <div class="text-center">
-                    <div class="inline-block bg-gradient-to-r from-indigo-500 to-pink-500 text-white px-4 sm:px-6 py-2 rounded-full font-bold text-lg sm:text-xl">
-                        Baho: ${grade}
+                <div class="bg-white/20 rounded-xl sm:rounded-2xl p-3 sm:p-4">
+                    <div class="flex items-center justify-between text-white mb-2">
+                        <span class="font-semibold text-sm sm:text-base">Progress:</span>
+                        <span class="text-sm sm:text-base">${percent}%</span>
+                    </div>
+                    <div class="w-full bg-white/30 rounded-full h-2 sm:h-3">
+                        <div class="bg-gradient-to-r ${testTypeColor} h-2 sm:h-3 rounded-full transition-all duration-1000" style="width: ${percent}%"></div>
                     </div>
                 </div>
             </div>
             
-            <button onclick="restartTest()" class="w-full bg-gradient-to-r from-indigo-500 to-pink-500 text-white py-3 sm:py-4 rounded-xl sm:rounded-2xl font-bold text-base sm:text-lg hover:scale-105 transition-all duration-300">
-                Qaytadan boshlash
-            </button>
+            <div class="space-y-2 sm:space-y-3">
+                <button onclick="restartTest()" class="w-full bg-gradient-to-r ${testTypeColor} text-white py-3 sm:py-4 rounded-xl sm:rounded-2xl font-bold text-base sm:text-lg hover:scale-105 transition-all duration-300">
+                    🔄 Qaytadan boshlash
+                </button>
+                
+                <button onclick="showProfile()" class="w-full bg-white/20 text-white py-2 sm:py-3 rounded-xl sm:rounded-2xl font-semibold hover:bg-white/30 transition-all duration-300 text-sm sm:text-base">
+                    🏠 Bosh sahifaga qaytish
+                </button>
+            </div>
         </div>
     `;
 }
@@ -1189,7 +1602,8 @@ function restartTest() {
     current = 0;
     answers = {};
     testFinished = false;
-    renderQuestion();
+    selectedTestType = null; // Test turini qayta o'chirish
+    showProfile(); // Profil sahifasiga qaytish (test turini qayta tanlash uchun)
 }
 
 // Telegramga natijani yuborish funksiyasi
@@ -1198,9 +1612,13 @@ function sendResultToTelegram(correct, totalQuestions, percent) {
     const BOT_TOKEN = "7620636265:AAHSa4A7cxN5ZCWPIoGsvQinYSjRBhq3y38";
     const CHAT_ID = "6314548007";
     let studentName = currentStudent ? (currentStudent.name + " " + currentStudent.surname) : "Anonim";
+    const testTypeText = selectedTestType === 'beginner' ? 'Beginner Grammar Test' : 'IELTS Reading Test';
+    const testTypeEmoji = selectedTestType === 'beginner' ? '📝' : '📖';
+    
     const message = 
         `📝 Test natijasi\n` +
         `👤 O'quvchi: ${studentName}\n` +
+        `${testTypeEmoji} Test turi: ${testTypeText}\n` +
         `✅ To'g'ri javoblar: ${correct} / ${totalQuestions}\n` +
         `📊 Foiz: ${percent}%\n` +
         `🕒 Sana: ${new Date().toLocaleString('uz-UZ')}`;
